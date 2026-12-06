@@ -1,0 +1,15 @@
+﻿metric,value
+total_samples,36298.0
+total_zero_label,26492.0
+total_positive_label,9806.0
+average_char_count,121.11314672984737
+median_char_count,101.0
+average_word_count,23.351534519808254
+median_word_count,19.0
+maximum_word_count,630.0
+minimum_word_count,1.0
+texts_with_latin,11254.0
+texts_with_urls,3363.0
+texts_with_digits,5297.0
+texts_with_repeated_chars,2009.0
+texts_with_persian_chars,36275.0
