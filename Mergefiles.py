@@ -1,62 +1,67 @@
 
 import pandas as pd
 import numpy as np
-import os
 import re
 import unicodedata
 
+from pathlib import Path
 
-# =========================================================
-# 1. CONFIGURATION
-# =========================================================
 
-BASE_DIR = "D:\\MAFirstTerm\\KalanDade"
+# ============================================================
+# CONFIGURATION
+# ============================================================
 
-GOEMOTIONS_DIR = os.path.join(
-    BASE_DIR, "datasets", "raw", "GoEmotions"
+
+from pathlib import Path
+
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+DATASETS_ROOT = PROJECT_ROOT / "datasets"
+
+ARMAN_TRAIN_PATH = (
+    DATASETS_ROOT / "raw" / "ArmanEmo" / "train.tsv"
 )
 
-ARMANEMO_DIR = os.path.join(
-    BASE_DIR, "datasets", "raw", "ArmanEmo"
+ARMAN_TEST_PATH = (
+    DATASETS_ROOT / "raw" / "ArmanEmo" / "test.tsv"
 )
 
-EMOPARS_DIR = os.path.join(
-    BASE_DIR, "datasets", "raw", "EmoPars"
+EMOPARS_PATH = (
+    DATASETS_ROOT / "raw" / "EmoPars" / "dataset.csv"
 )
 
-OUTPUT_DIR = os.path.join(
-    BASE_DIR, "datasets", "processed"
+OUTPUT_PATH = (
+    DATASETS_ROOT / "processed" /
+    "unified_emotion_dataset.csv"
 )
 
-OUTPUT_FILE = os.path.join(
-    OUTPUT_DIR, "unified_emotion_dataset.csv"
-)
+print("PROJECT_ROOT:", PROJECT_ROOT)
+print("PROJECT_ROOT type:", type(PROJECT_ROOT))
 
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+print("OUTPUT_PATH:", OUTPUT_PATH)
+print("OUTPUT_PATH type:", type(OUTPUT_PATH))
 
 
-# Standard emotion labels
 EMOTIONS = [
     "anger",
     "fear",
     "happiness",
     "sadness",
-    "disgust",
-    "surprise"
+    "disgust"
 ]
 
-# GoEmotions: minimum number of annotator votes
-GOEMOTIONS_THRESHOLD = 2
-
-# EmoPars: minimum votes out of 5
 EMOPARS_THRESHOLD = 3
 
 RANDOM_STATE = 42
 
 
-# =========================================================
-# 2. TEXT NORMALIZATION
-# =========================================================
+# ============================================================
+# TEXT NORMALIZATION
+# ============================================================
 
 def normalize_text(text):
 
@@ -68,592 +73,512 @@ def normalize_text(text):
     # Unicode normalization
     text = unicodedata.normalize("NFC", text)
 
-    # Normalize whitespace without removing Persian ZWNJ
+    # Remove extra whitespace
     text = re.sub(r"\s+", " ", text)
 
-    return text.strip()
+    # Remove whitespace at beginning and end
+    text = text.strip()
+
+    return text
 
 
-# =========================================================
-# 3. LOAD AND PROCESS GOEMOTIONS
-# =========================================================
+def normalize_for_comparison(text):
 
-print("\n" + "=" * 60)
-print("PROCESSING GOEMOTIONS")
-print("=" * 60)
+    text = normalize_text(text)
 
-go_files = [
-    "goemotions_1.csv",
-    "goemotions_2.csv",
-    "goemotions_3.csv"
-]
-
-# Original GoEmotions emotion columns
-GO_LABELS = [
-    "anger",
-    "fear",
-    "joy",
-    "sadness",
-    "disgust",
-    "surprise"
-]
-
-go_frames = []
-
-for file in go_files:
-
-    path = os.path.join(GOEMOTIONS_DIR, file)
-
-    if not os.path.exists(path):
-        raise FileNotFoundError(
-            f"GoEmotions file not found: {path}"
-        )
-
-    df = pd.read_csv(path)
-
-    required_columns = [
-        "id",
-        "text",
-        "example_very_unclear"
-    ] + GO_LABELS
-
-    missing_columns = (
-        set(required_columns) - set(df.columns)
-    )
-
-    if missing_columns:
-        raise ValueError(
-            f"Missing columns in {file}: "
-            f"{missing_columns}"
-        )
-
-    print(f"\nFile: {file}")
-    print("Original rows:", len(df))
-
-    # Remove unclear examples
-    unclear = (
-        df["example_very_unclear"]
-        .astype(str)
-        .str.strip()
-        .str.lower()
-        .isin(["true", "1"])
-    )
-
-    df = df.loc[~unclear].copy()
-
-    print("Removed unclear rows:", unclear.sum())
-    print("Remaining rows:", len(df))
-
-    # Keep required columns
-    df = df[
-        ["id", "text"] + GO_LABELS
-    ].copy()
-
-    df = df.dropna(
-        subset=["id", "text"]
-    )
-
-    # Convert emotion values to numeric
-    for col in GO_LABELS:
-
-        df[col] = pd.to_numeric(
-            df[col],
-            errors="coerce"
-        ).fillna(0)
-
-    go_frames.append(df)
+    return text.casefold()
 
 
-# Combine all three CSV files
-go_raw = pd.concat(
-    go_frames,
-    ignore_index=True
-)
-
-print("\nTotal GoEmotions annotation rows:")
-print(len(go_raw))
-
-
-# =========================================================
-# 4. AGGREGATE GOEMOTIONS ANNOTATIONS
-# =========================================================
-
-print("\nAggregating GoEmotions votes...")
-
-# Map joy to happiness
-go_raw = go_raw.rename(
-    columns={"joy": "happiness"}
-)
-
-# Aggregate annotator votes for each example
-go_votes = (
-    go_raw
-    .groupby(
-        ["id", "text"],
-        as_index=False
-    )[EMOTIONS]
-    .sum()
-)
-
-print("\nGOEMOTIONS VOTE ANALYSIS")
-
-for emotion in EMOTIONS:
-
-    count_1 = (
-        go_votes[emotion] >= 1
-    ).sum()
-
-    count_2 = (
-        go_votes[emotion] >= 2
-    ).sum()
-
-    count_3 = (
-        go_votes[emotion] >= 3
-    ).sum()
-
-    print(
-        f"{emotion:12} | "
-        f">=1 vote: {count_1:6} | "
-        f">=2 votes: {count_2:6} | "
-        f">=3 votes: {count_3:6}"
-    )
-
-
-# Convert votes into binary labels
-for emotion in EMOTIONS:
-
-    go_votes[emotion] = (
-        go_votes[emotion]
-        >= GOEMOTIONS_THRESHOLD
-    ).astype(int)
-
-
-# Add metadata
-go = go_votes[
-    ["text"] + EMOTIONS
-].copy()
-
-go["language"] = "en"
-go["source"] = "GoEmotions"
-
-go = go[
-    ["text", "language", "source"] + EMOTIONS
-]
-
-print("\nGoEmotions unique examples:", len(go))
-
-print(
-    "GoEmotions with selected emotions:",
-    (go[EMOTIONS].sum(axis=1) > 0).sum()
-)
-
-print(
-    "GoEmotions with zero selected labels:",
-    (go[EMOTIONS].sum(axis=1) == 0).sum()
-)
-
-
-# =========================================================
-# 5. LOAD AND PROCESS ARMANEMO
-# =========================================================
+# ============================================================
+# PROCESS ARMANEMO
+# ============================================================
 
 print("\n" + "=" * 60)
 print("PROCESSING ARMANEMO")
 print("=" * 60)
 
-arman_files = [
-    "train.tsv",
-    "test.tsv"
-]
 
-arman_frames = []
+arman_train = pd.read_csv(
+    ARMAN_TRAIN_PATH,
+    sep="\t",
+    header=None,
+    names=["text", "label"],
+    encoding="utf-8"
+)
 
-for file in arman_files:
+arman_test = pd.read_csv(
+    ARMAN_TEST_PATH,
+    sep="\t",
+    header=None,
+    names=["text", "label"],
+    encoding="utf-8"
+)
 
-    path = os.path.join(
-        ARMANEMO_DIR,
-        file
-    )
-
-    if not os.path.exists(path):
-        raise FileNotFoundError(
-            f"ArmanEmo file not found: {path}"
-        )
-
-    df = pd.read_csv(
-        path,
-        sep="\t",
-        header=None,
-        names=["text", "label"]
-    )
-
-    print(f"\nFile: {file}")
-    print("Rows:", len(df))
-
-    arman_frames.append(df)
+print("Train rows:", len(arman_train))
+print("Test rows:", len(arman_test))
 
 
-arman = pd.concat(
-    arman_frames,
+# Preserve original split information
+
+arman_train["original_split"] = "train"
+arman_test["original_split"] = "test"
+
+
+arman_raw = pd.concat(
+    [arman_train, arman_test],
     ignore_index=True
 )
 
-arman = arman.dropna(
-    subset=["text", "label"]
-).copy()
+
+print("\nOriginal ArmanEmo labels:")
+print(arman_raw["label"].value_counts())
 
 
-# Normalize original labels
-arman["label"] = (
-    arman["label"]
+# Normalize labels
+
+arman_raw["label"] = (
+    arman_raw["label"]
     .astype(str)
     .str.strip()
     .str.upper()
 )
 
 
-print("\nOriginal ArmanEmo labels:")
-print(arman["label"].value_counts())
-
-
-# Label mapping
-ARMAN_MAPPING = {
+ARMAN_LABEL_MAPPING = {
     "ANGRY": "anger",
     "FEAR": "fear",
     "HAPPY": "happiness",
     "SAD": "sadness",
-    "HATE": "disgust",
-    "SURPRISE": "surprise"
+    "HATE": "disgust"
 }
 
 
-# Validate labels
+
+valid_arman_labels = (
+    set(ARMAN_LABEL_MAPPING.keys()) |
+    {"OTHER", "SURPRISE"}
+)
+
 unknown_labels = (
-    set(arman["label"].unique())
-    - set(ARMAN_MAPPING.keys())
-    - {"OTHER"}
+    set(arman_raw["label"].unique()) -
+    valid_arman_labels
 )
 
 if unknown_labels:
-
     raise ValueError(
         f"Unknown ArmanEmo labels: {unknown_labels}"
     )
 
+# Remove SURPRISE samples completely
+surprise_count = (
+    arman_raw["label"] == "SURPRISE"
+).sum()
 
-# Initialize all emotion labels with zero
-for emotion in EMOTIONS:
+arman_raw = arman_raw[
+    arman_raw["label"] != "SURPRISE"
+].copy()
 
-    arman[emotion] = 0
-
-
-# Convert original labels to standard labels
-for original_label, standard_label in ARMAN_MAPPING.items():
-
-    arman.loc[
-        arman["label"] == original_label,
-        standard_label
-    ] = 1
+print("Removed SURPRISE samples:", surprise_count)
+print("Remaining ArmanEmo samples:", len(arman_raw))
 
 
-# Add metadata
-arman["language"] = "fa"
-arman["source"] = "ArmanEmo"
 
-arman = arman[
-    ["text", "language", "source"] + EMOTIONS
-]
+# Normalize text
 
-print("\nArmanEmo processed rows:", len(arman))
-
-print(
-    "ArmanEmo zero-label samples:",
-    (arman[EMOTIONS].sum(axis=1) == 0).sum()
+arman_raw["text"] = arman_raw["text"].apply(
+    normalize_text
 )
 
 
-# =========================================================
-# 6. LOAD AND PROCESS EMOPARS
-# =========================================================
+# Remove empty texts
+
+arman_raw = arman_raw[
+    arman_raw["text"] != ""
+].copy()
+
+
+# Create multi-label columns
+
+for emotion in EMOTIONS:
+    arman_raw[emotion] = 0
+
+
+for original_label, target_emotion in ARMAN_LABEL_MAPPING.items():
+
+    mask = arman_raw["label"] == original_label
+
+    arman_raw.loc[mask, target_emotion] = 1
+
+
+# OTHER remains all zeros
+
+arman_raw["language"] = "fa"
+arman_raw["source"] = "ArmanEmo"
+
+
+arman_processed = arman_raw[
+    [
+        "text",
+        "language",
+        "source",
+        "original_split"
+    ] + EMOTIONS
+].copy()
+
+
+print("\nArmanEmo processed rows:", len(arman_processed))
+
+print(
+    "ArmanEmo zero-label samples:",
+    (arman_processed[EMOTIONS].sum(axis=1) == 0).sum()
+)
+
+
+# ============================================================
+# PROCESS EMOPARS
+# ============================================================
 
 print("\n" + "=" * 60)
 print("PROCESSING EMOPARS")
 print("=" * 60)
 
-emopars_path = os.path.join(
-    EMOPARS_DIR,
-    "dataset.csv"
+
+emopars_raw = pd.read_csv(
+    EMOPARS_PATH,
+    encoding="utf-8"
 )
 
-if not os.path.exists(emopars_path):
 
-    raise FileNotFoundError(
-        f"EmoPars file not found: {emopars_path}"
-    )
+print("Original shape:", emopars_raw.shape)
 
-
-emopars = pd.read_csv(emopars_path)
-
-print("Original shape:", emopars.shape)
-
-# Original EmoPars columns and mapping
-EMOPARS_MAPPING = {
-    "Anger": "anger",
-    "Fear": "fear",
-    "Happiness": "happiness",
-    "Sadness": "sadness",
-    "Hatred": "disgust",
-    "Wonder": "surprise"
-}
+print("\nEmoPars columns:")
+print(emopars_raw.columns.tolist())
 
 
-required_columns = [
-    "text"
-] + list(EMOPARS_MAPPING.keys())
+# Required columns
+
+EMOPARS_REQUIRED_COLUMNS = [
+    "text",
+    "Anger",
+    "Fear",
+    "Happiness",
+    "Sadness",
+    "Hatred",
+    "Wonder"
+]
 
 
 missing_columns = (
-    set(required_columns) - set(emopars.columns)
+    set(EMOPARS_REQUIRED_COLUMNS) -
+    set(emopars_raw.columns)
 )
 
 if missing_columns:
-
     raise ValueError(
         f"Missing EmoPars columns: {missing_columns}"
     )
 
 
-emopars = emopars[
-    required_columns
-].copy()
+# Normalize text
 
-emopars = emopars.dropna(
-    subset=["text"]
+emopars_raw["text"] = emopars_raw["text"].apply(
+    normalize_text
 )
 
 
-# Convert scores to numeric
-for original_label in EMOPARS_MAPPING:
+# Remove empty texts
 
-    emopars[original_label] = pd.to_numeric(
-        emopars[original_label],
+emopars_raw = emopars_raw[
+    emopars_raw["text"] != ""
+].copy()
+
+
+# Convert emotion scores to numeric
+
+EMOPARS_SCORE_COLUMNS = [
+    "Anger",
+    "Fear",
+    "Happiness",
+    "Sadness",
+    "Hatred",
+    "Wonder"
+]
+
+
+for column in EMOPARS_SCORE_COLUMNS:
+
+    emopars_raw[column] = pd.to_numeric(
+        emopars_raw[column],
         errors="coerce"
     )
 
-    if emopars[original_label].isna().any():
+
+if emopars_raw[EMOPARS_SCORE_COLUMNS].isna().any().any():
+
+    raise ValueError(
+        "EmoPars contains missing or non-numeric emotion scores."
+    )
+
+
+# Validate score range
+
+for column in EMOPARS_SCORE_COLUMNS:
+
+    invalid_scores = ~emopars_raw[column].between(0, 5)
+
+    if invalid_scores.any():
 
         raise ValueError(
-            f"Invalid values in {original_label}"
-        )
-
-    if not emopars[original_label].between(0, 5).all():
-
-        raise ValueError(
-            f"Values outside 0-5 in {original_label}"
+            f"Invalid scores found in EmoPars column: {column}"
         )
 
 
-# Convert votes to binary labels
-for original_label, standard_label in EMOPARS_MAPPING.items():
+# Create target emotion labels
 
-    emopars[standard_label] = (
-        emopars[original_label]
-        >= EMOPARS_THRESHOLD
+emopars_processed = pd.DataFrame()
+
+emopars_processed["text"] = emopars_raw["text"]
+
+emopars_processed["language"] = "fa"
+
+emopars_processed["source"] = "EmoPars"
+
+emopars_processed["original_split"] = "not_applicable"
+
+
+EMOPARS_MAPPING = {
+    "Anger": "anger",
+    "Fear": "fear",
+    "Happiness": "happiness",
+    "Sadness": "sadness",
+    "Hatred": "disgust"
+}
+
+
+for original_emotion, target_emotion in EMOPARS_MAPPING.items():
+
+    emopars_processed[target_emotion] = (
+        emopars_raw[original_emotion] >= EMOPARS_THRESHOLD
     ).astype(int)
 
 
-# Add metadata
-emopars["language"] = "fa"
-emopars["source"] = "EmoPars"
-
-emopars = emopars[
-    ["text", "language", "source"] + EMOTIONS
-]
-
-print("\nEmoPars processed rows:", len(emopars))
+print("\nEmoPars processed rows:", len(emopars_processed))
 
 print(
     "EmoPars zero-label samples:",
-    (emopars[EMOTIONS].sum(axis=1) == 0).sum()
+    (emopars_processed[EMOTIONS].sum(axis=1) == 0).sum()
 )
 
 
-# =========================================================
-# 7. MERGE ALL DATASETS
-# =========================================================
+# Wonder is intentionally excluded.
+# Surprise is not part of this project.
+
+
+# ============================================================
+# MERGE DATASETS
+# ============================================================
 
 print("\n" + "=" * 60)
-print("MERGING DATASETS")
+print("MERGING PERSIAN DATASETS")
 print("=" * 60)
+
 
 all_data = pd.concat(
     [
-        go,
-        arman,
-        emopars
+        arman_processed,
+        emopars_processed
     ],
     ignore_index=True
 )
 
-# Normalize text
-all_data["text"] = (
-    all_data["text"]
-    .apply(normalize_text)
+
+print("Total before deduplication:", len(all_data))
+
+
+# ============================================================
+# DATA CLEANING
+# ============================================================
+
+print("\nNormalizing texts...")
+
+
+all_data["text"] = all_data["text"].apply(
+    normalize_text
 )
 
-# Remove empty texts
+all_data["normalized_text"] = (
+    all_data["text"].apply(normalize_for_comparison)
+)
+
+
+# Remove empty normalized texts
+
 all_data = all_data[
-    all_data["text"].str.len() > 0
+    all_data["normalized_text"] != ""
 ].copy()
 
-# Ensure labels are binary
-for emotion in EMOTIONS:
 
-    all_data[emotion] = (
-        pd.to_numeric(
-            all_data[emotion],
-            errors="raise"
-        )
-        .astype(int)
-    )
-
-    if not all_data[emotion].isin([0, 1]).all():
-
-        raise ValueError(
-            f"Non-binary values detected in {emotion}"
-        )
-
-
-print(
-    "Total before deduplication:",
-    len(all_data)
-)
-
-
-# =========================================================
-# 8. REMOVE DUPLICATES
-# =========================================================
+# ============================================================
+# DEDUPLICATION
+# ============================================================
 
 print("\nRemoving duplicate texts...")
 
-# Case-insensitive key for duplicate detection
-all_data["normalized_text"] = (
-    all_data["text"].str.casefold()
-)
 
-# Group by language and normalized text.
-# Combine positive labels using maximum (OR).
-# Preserve all original sources.
+def merge_source_names(values):
 
-final_dataset = (
+    sources = sorted(
+        set(
+            value
+            for item in values
+            for value in str(item).split("|")
+        )
+    )
+
+    return "|".join(sources)
+
+
+def merge_split_names(values):
+
+    splits = set(
+        value
+        for item in values
+        for value in str(item).split("|")
+    )
+
+    # If any occurrence belongs to the official test set,
+    # preserve the test status to avoid train/test leakage.
+
+    if "test" in splits:
+        return "test"
+
+    if "train" in splits:
+        return "train"
+
+    return "not_applicable"
+
+
+# Group duplicate texts.
+# Combine labels using logical OR (maximum).
+# Combine source names.
+# Preserve test status if a duplicate appears in ArmanEmo test.
+
+aggregation_rules = {
+    "text": "first",
+    "language": "first",
+    "source": merge_source_names,
+    "original_split": merge_split_names
+}
+
+for emotion in EMOTIONS:
+    aggregation_rules[emotion] = "max"
+
+
+final_data = (
     all_data
     .groupby(
         ["language", "normalized_text"],
         as_index=False,
         sort=False
     )
-    .agg({
-        "text": "first",
-        "source": lambda x: "|".join(
-            sorted(set(x))
-        ),
-        **{
-            emotion: "max"
-            for emotion in EMOTIONS
-        }
-    })
+    .agg(aggregation_rules)
 )
 
-final_dataset = final_dataset.drop(
+
+final_data = final_data.drop(
     columns=["normalized_text"]
 )
 
-print(
-    "Total after deduplication:",
-    len(final_dataset)
-)
+
+print("Total after deduplication:", len(final_data))
 
 
-# =========================================================
-# 9. VALIDATE FINAL DATASET
-# =========================================================
+# ============================================================
+# VALIDATION
+# ============================================================
 
-print("\nValidating final dataset...")
-
-final_columns = [
-    "text",
-    "language",
-    "source"
-] + EMOTIONS
-
-final_dataset = final_dataset[
-    final_columns
-].copy()
+print("\n" + "=" * 60)
+print("VALIDATING FINAL DATASET")
+print("=" * 60)
 
 
 # Check missing values
-if final_dataset.isnull().any().any():
 
-    raise ValueError(
-        "Missing values detected in final dataset!"
-    )
+print("\nMissing values:")
+print(final_data.isnull().sum())
 
 
 # Check duplicate texts
-duplicate_count = final_dataset.duplicated(
+
+duplicate_count = final_data.duplicated(
     subset=["language", "text"]
 ).sum()
 
-if duplicate_count > 0:
-
-    raise ValueError(
-        f"Duplicate texts remain: {duplicate_count}"
-    )
+print("\nDuplicate texts remaining:", duplicate_count)
 
 
 # Check binary labels
+
 for emotion in EMOTIONS:
 
-    if not final_dataset[emotion].isin([0, 1]).all():
+    invalid_values = set(
+        final_data[emotion].dropna().unique()
+    ) - {0, 1}
+
+    if invalid_values:
 
         raise ValueError(
-            f"Invalid labels in {emotion}"
+            f"Invalid labels in {emotion}: {invalid_values}"
         )
 
 
-# Calculate active emotions
-final_dataset["active_emotions"] = (
-    final_dataset[EMOTIONS].sum(axis=1)
-)
+# Check language
+
+if not (final_data["language"] == "fa").all():
+
+    raise ValueError(
+        "Non-Persian data found in final dataset."
+    )
 
 
-# Shuffle dataset
-final_dataset = final_dataset.sample(
+# Check missing text
+
+if final_data["text"].isna().any():
+
+    raise ValueError("Missing text values found.")
+
+
+if duplicate_count > 0:
+
+    raise ValueError("Duplicate texts remain.")
+
+
+# ============================================================
+# SHUFFLE AND SAVE
+# ============================================================
+
+final_data = final_data.sample(
     frac=1,
     random_state=RANDOM_STATE
 ).reset_index(drop=True)
 
 
-# Remove temporary column from final CSV
-final_dataset_to_save = final_dataset.drop(
-    columns=["active_emotions"]
+OUTPUT_PATH.parent.mkdir(
+    parents=True,
+    exist_ok=True
 )
 
 
-# =========================================================
-# 10. SAVE FINAL DATASET
-# =========================================================
-
-final_dataset_to_save.to_csv(
-    OUTPUT_FILE,
+final_data.to_csv(
+    OUTPUT_PATH,
     index=False,
     encoding="utf-8-sig"
 )
 
 
-# =========================================================
-# 11. FINAL REPORT
-# =========================================================
+# ============================================================
+# FINAL REPORT
+# ============================================================
 
 print("\n" + "=" * 60)
 print("DATASET MERGE COMPLETED SUCCESSFULLY")
@@ -661,36 +586,32 @@ print("=" * 60)
 
 
 print("\nFinal shape:")
-print(final_dataset_to_save.shape)
+print(final_data.shape)
+
+
+print("\nFinal columns:")
+print(final_data.columns.tolist())
 
 
 print("\nSource distribution:")
-print(
-    final_dataset_to_save["source"].value_counts()
-)
+print(final_data["source"].value_counts())
 
 
-print("\nLanguage distribution:")
-print(
-    final_dataset_to_save["language"].value_counts()
-)
+print("\nOriginal split distribution:")
+print(final_data["original_split"].value_counts())
 
 
 print("\nEmotion distribution:")
 
 for emotion in EMOTIONS:
 
-    positive = (
-        final_dataset_to_save[emotion].sum()
-    )
+    positive = int(final_data[emotion].sum())
 
-    negative = (
-        len(final_dataset_to_save) - positive
-    )
+    negative = len(final_data) - positive
 
     percentage = (
-        positive / len(final_dataset_to_save) * 100
-    )
+        positive / len(final_data)
+    ) * 100
 
     print(
         f"{emotion:12} | "
@@ -700,19 +621,25 @@ for emotion in EMOTIONS:
     )
 
 
-print("\nMulti-label distribution:")
+# Multi-label distribution
 
-print(
-    final_dataset["active_emotions"]
-    .value_counts()
-    .sort_index()
+final_data["active_emotions"] = (
+    final_data[EMOTIONS].sum(axis=1)
 )
 
 
+print("\nMulti-label distribution:")
+print(
+    final_data["active_emotions"].value_counts().sort_index()
+)
+
+
+# Zero-label samples by source
+
 print("\nZero-label samples by source:")
 
-zero_label_data = final_dataset[
-    final_dataset["active_emotions"] == 0
+zero_label_data = final_data[
+    final_data[EMOTIONS].sum(axis=1) == 0
 ]
 
 print(
@@ -720,26 +647,35 @@ print(
 )
 
 
-print("\nMissing values:")
+# Samples by original split
+
+print("\nSamples by original split:")
 
 print(
-    final_dataset_to_save.isnull().sum()
+    final_data["original_split"].value_counts()
 )
 
 
-print("\nDuplicate texts remaining:")
+# Language validation
 
-print(
-    final_dataset_to_save.duplicated(
-        subset=["language", "text"]
-    ).sum()
+print("\nLanguage distribution:")
+print(final_data["language"].value_counts())
+
+
+# Save final dataset without temporary analysis column
+
+final_data = final_data.drop(
+    columns=["active_emotions"]
+)
+
+final_data.to_csv(
+    OUTPUT_PATH,
+    index=False,
+    encoding="utf-8-sig"
 )
 
 
-print("\nOutput file:")
-print(OUTPUT_FILE)
+print("\nOutput saved to:")
+print(OUTPUT_PATH)
 
-
-print("\n" + "=" * 60)
-print("ALL OPERATIONS FINISHED")
-print("=" * 60)
+print("\nFinal dataset is ready for Persian emotion recognition.")
