@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Python environment
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# English generated features
+/english/features/*
+!/english/features/.gitkeep
+
+# English trained models
+/english/models/*
+!/english/models/.gitkeep
+
+# Checkpoints and archives
+/english/rf_checkpoint/
+/english/features.zip
+/english/rf_checkpoint.zip
