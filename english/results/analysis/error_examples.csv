@@ -1,0 +1,61 @@
+id,text,Model,Emotion,Error Type
+ee4kouf,Furry and scaly damn,Linear SVM,anger,False Positive
+edzncyf,Oh. Damn.,Linear SVM,anger,False Positive
+edg883j,Why yes that ass is flawless,Linear SVM,anger,False Positive
+eeg40z9,Somebody gettin fired,Linear SVM,anger,False Negative
+ed9vbms,they dont pay shit,Linear SVM,anger,False Negative
+efftjy3,When you insult someone you might want to start by insulting them to where they can understand what you're trying to say...who givES A fuck .,Linear SVM,anger,False Negative
+ee5ijot,"A horrendous amount of Sesame oil, god, that would be awful.",Linear SVM,fear,False Positive
+eczueoz,Their heart rate and sats are great. Don't know what you're worried about.,Linear SVM,fear,False Positive
+ed4u63d,Yea this past season her outfits were horrid,Linear SVM,fear,False Positive
+ed2e00i,The thought of shooting anything at asylum seekers is appalling.,Linear SVM,fear,False Negative
+ed4cpjo,"[NAME] shot has been quite frankly terrible tonight, wayy too strong on most of his looks",Linear SVM,fear,False Negative
+eetgsio,"Same, ASMR is nightmarish. My skin crawls just thinking about it.",Linear SVM,fear,False Negative
+edql5hy,"They did, donated a penny for someone else’s happiness/luck.",Linear SVM,joy,False Positive
+ef36pjp,Thanks for the good news!,Linear SVM,joy,False Positive
+ed17mmh,Happy to see that you're in recovery,Linear SVM,joy,False Positive
+edgzi2r,"My girl has slowly been getting more and more into different [NAME] music, but she will always make it a point to play this track. I love it",Linear SVM,joy,False Negative
+eedrfyd,"Had one good year that was it, then joins a god squad that struggles to qualify",Linear SVM,joy,False Negative
+edng1aq,"Today's Recaptchas were fun. I'm very good at identifying store fronts, apparently...",Linear SVM,joy,False Negative
+ee8utmi,I’m sorry to hear that friend :(. It’s for the best most likely if she didn’t accept you for who you are,Linear SVM,sadness,False Positive
+edk5o03,Sorry to be the bearer of bad tidings.,Linear SVM,sadness,False Positive
+edmamza,I just want to live. You're the sad loser for going out of your way to comment something so completely stupid,Linear SVM,sadness,False Positive
+eeoi9xd,This just makes me feel inferior at this point.,Linear SVM,sadness,False Negative
+eecwqtt,"I’m really sorry about your situation :( Although I love the names Sapphira, Cirilla, and Scarlett!",Linear SVM,sadness,False Negative
+eez1f46,"Im hoping for a relapse too. I like her better, her hair gets darker, her leather jacket comes out. I miss private practice [NAME]",Linear SVM,sadness,False Negative
+eek8aix,Right its not because they look ugly but their personality is ugly. That’s what’s driving everyone away.,Linear SVM,disgust,False Positive
+ed0fw6m,I honestly predict a riot on the scale of the 2011 ones if we undergo a no-deal brexit - possibly even worse. It's terrifying.,Linear SVM,disgust,False Positive
+ef5k88t,The worst thing is when you find it in a place you know you looked first.,Linear SVM,disgust,False Positive
+edi7nx2,Definitely fake. Looks like bad CGI in a movie.,Linear SVM,disgust,False Negative
+edmc0y5,"Not having social media is such a blessing for me, it’s weird he messaged your mum though! I bet she loved hearing from him!",Linear SVM,disgust,False Negative
+ee4sivg,That was an incredibly dumb thing to do. [NAME] is an idiot for trusting her.,Linear SVM,disgust,False Negative
+eddqytx,The other cop left a fucking animal ordinance notice on his patio chair,Random Forest,anger,False Positive
+ed6i4ri,[NAME] is known to make a short video hella fucking long. Not many want to see even more people do that. I'll stick to [NAME].,Random Forest,anger,False Positive
+edwfd53,omgad that monster!,Random Forest,anger,False Positive
+edczhh9,THIS BULLSHIT DOESN'T EVEN MATTER. SIGNATURE WIN. [NAME] SMELLS LIKE SHIT AND DOESN'T RECYCLE.,Random Forest,anger,False Negative
+edrb24b,I beat my dad,Random Forest,anger,False Negative
+edeutkm,So you then took that lie and began aggressively cheating on him? Your post history. Wow.,Random Forest,anger,False Negative
+eepmtvu,Terribly sad story. I loved it.,Random Forest,fear,False Positive
+ef6vhsi,Ugh...terrible.,Random Forest,fear,False Positive
+eetta44,so glad we picked this guy up. was absolutely terrified when we played against him. dude was in the zone.,Random Forest,fear,False Positive
+ed2e00i,The thought of shooting anything at asylum seekers is appalling.,Random Forest,fear,False Negative
+ed5fkvl,It's in case he suffers from amnesia and forgets his name.,Random Forest,fear,False Negative
+ee7g7q2,Help me [NAME] I'm bully in high school for no reason.,Random Forest,fear,False Negative
+ede2zgs,Rip I guess.... Hope op does that Also happy cake day!,Random Forest,joy,False Positive
+ef36pjp,Thanks for the good news!,Random Forest,joy,False Positive
+ef2iwau,Omg I commented on your original post. I hope you’re doing better and I’m glad this all came out and you got closure.,Random Forest,joy,False Positive
+edgzi2r,"My girl has slowly been getting more and more into different [NAME] music, but she will always make it a point to play this track. I love it",Random Forest,joy,False Negative
+eedrfyd,"Had one good year that was it, then joins a god squad that struggles to qualify",Random Forest,joy,False Negative
+edw1eyg,AS..... YOU.... WISSHHH!!!.. Inconceivable! My first ever silver. Thank you kind stranger.,Random Forest,joy,False Negative
+eerzrs0,The bitch doesnt need drag race (bc shes amazing) but im still sad.,Random Forest,sadness,False Positive
+edxzmzw,It's too bad that you think helping out the less fortunate is sad and make a joke about it . People like you are the problem.,Random Forest,sadness,False Positive
+ee4rvej,"Most rapists aren't, unfortunately.",Random Forest,sadness,False Positive
+eekd8kz,"Holy bait-and-switch, [NAME]. I’m so sorry, that has to be incredibly stressful to have to be around and deal with.",Random Forest,sadness,False Negative
+eecwqtt,"I’m really sorry about your situation :( Although I love the names Sapphira, Cirilla, and Scarlett!",Random Forest,sadness,False Negative
+ee7ezvs,It is genuinely hard to imagine what the Magic basketball experience will be like when these two legends are no longer in their roles.,Random Forest,sadness,False Negative
+ed5f85d,It's wonderful because it's awful. At not with.,Random Forest,disgust,False Positive
+eebycs1,just when you think it can't get worse...,Random Forest,disgust,False Positive
+edcydnj,Yeah mason wasps are nasty little Tucker’s.,Random Forest,disgust,False Positive
+efay99k,That’s always my worst fear when the idea of leaving during January comes up. I wish you the best of luck in unthawing them!,Random Forest,disgust,False Negative
+ef5uvhg,That's way dangerous to keep then together they may break out and start feedig on the other ear buds to gain heir strength,Random Forest,disgust,False Negative
+edm6zip,yikes i thought it was just a joke transformer [NAME],Random Forest,disgust,False Negative
