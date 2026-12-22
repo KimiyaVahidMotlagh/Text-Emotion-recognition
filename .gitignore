@@ -18,3 +18,8 @@ __pycache__/
 /english/rf_checkpoint/
 /english/features.zip
 /english/rf_checkpoint.zip
+# Model documentation
+!/english/models/README.md
+
+# Local copies of final models
+/final results-models/

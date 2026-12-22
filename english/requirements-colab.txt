@@ -1,0 +1,10 @@
+# Additional preprocessing dependencies
+contractions
+emoji
+spacy
+wordfreq
+
+# Transformer training dependencies
+datasets
+accelerate
+transformers==5.24.1
