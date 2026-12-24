@@ -1,0 +1,24 @@
+# Data processing
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+
+# Classical machine learning
+scikit-learn==1.10.0
+xgboost==3.4.1
+
+# Deep learning and NLP
+torch==2.15.0
+transformers==5.27.1
+sentence-transformers==6.3.0
+tokenizers==0.23.3
+safetensors==0.8.0
+
+# Model persistence
+joblib==1.6.0
+
+# Visualization
+matplotlib==3.11.2
+
+# Notebook environment
+ipykernel==7.4.0

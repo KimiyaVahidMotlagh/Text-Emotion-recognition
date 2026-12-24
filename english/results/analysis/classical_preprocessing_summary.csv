@@ -1,0 +1,3 @@
+Model,Basic_Mean,Enhanced_Mean,Mean_Change_pp,Improved_Configurations,Total_Configurations
+Linear SVM,0.494637111421843,0.48683662303692044,-0.7800488384922555,0,5
+Random Forest,0.5112378631549677,0.5075666055797412,-0.3671257575226572,1,5
