@@ -1,0 +1,6 @@
+{
+    "model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "text_hash": "62bdd34289b00a9028834694c3a6bebf6fb34a67ecc78b9a580259cce538b1a4",
+    "row_count": 7455,
+    "embedding_dimension": 384
+}
