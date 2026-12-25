@@ -1,0 +1,8 @@
+{
+    "classifier": "logistic_regression",
+    "shot_budget": 500,
+    "sampling_regime": "prevalence_matched",
+    "selection_metric": "validation_macro_f1_mean",
+    "validation_macro_f1_mean": 0.30056193926929253,
+    "validation_macro_f1_std": 0.002438555913439797
+}
